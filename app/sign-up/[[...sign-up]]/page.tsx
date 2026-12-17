@@ -2,8 +2,8 @@ import { SignUp } from '@clerk/nextjs'
 
 export default function Page() {
   return (
-    <div className="flex items-center justify-center" style={{ height: 'calc(100vh - 72.8px)' }}>
+    <main className="flex min-h-[calc(100vh-4.5rem)] items-center justify-center px-4 py-10">
       <SignUp />
-    </div>
+    </main>
   )
 }

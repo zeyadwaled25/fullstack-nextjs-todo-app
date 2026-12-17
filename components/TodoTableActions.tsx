@@ -1,31 +1,39 @@
 'use client'
 
-import { Trash } from "lucide-react";
+import { Pen, Trash } from "lucide-react";
 import { Button } from "./ui/button";
-import { deleteTodoAction } from "@/actions/todo.actions";
-import { useState } from "react";
-import Spinner from "./Spinner";
-import EditTodoFrom from "./EditTodoForm";
-import { ITodo } from "@/interfaces";
+import TodoFormDialog from "./TodoFormDialog";
+import ConfirmDialog from "./ConfirmDialog";
+import type { ITodo } from "@/interfaces";
 
-const TodoTableActions = ({todo} : {todo: ITodo}) => {
-  const [loading, setLoading] = useState(false)
+interface TodoTableActionsProps {
+  todo: ITodo;
+  onDelete: (todo: ITodo) => Promise<boolean>;
+}
 
+const TodoTableActions = ({ todo, onDelete }: TodoTableActionsProps) => {
   return (
-    <>
-      <EditTodoFrom todo={todo} />
-      <Button
-        size={"icon"}
-        variant={"destructive"}
-        onClick={async () => {
-          setLoading(true);
-          await deleteTodoAction({ id: todo.id });
-          setLoading(false);
-        }}
-      >
-        {loading ? <Spinner /> : <Trash size={16} />}
-      </Button>
-    </>
+    <div className="flex items-center justify-end gap-2">
+      <TodoFormDialog
+        mode="edit"
+        todo={todo}
+        trigger={
+          <Button size="icon" variant="outline" aria-label={`Edit "${todo.title}"`}>
+            <Pen size={16} />
+          </Button>
+        }
+      />
+      <ConfirmDialog
+        title="Delete this task?"
+        description={`"${todo.title}" will be permanently deleted. This can't be undone.`}
+        onConfirm={() => onDelete(todo)}
+        trigger={
+          <Button size="icon" variant="destructive" aria-label={`Delete "${todo.title}"`}>
+            <Trash size={16} />
+          </Button>
+        }
+      />
+    </div>
   );
 }
 
