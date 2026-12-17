@@ -1,12 +1,14 @@
 <div align="center">
 
-<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=32&duration=3000&pause=1000&color=000000&center=true&vCenter=true&width=700&lines=%E2%9C%85+Fullstack+Next.js+Todo+App;Manage+tasks+beautifully+%F0%9F%9A%80;Next.js+15+%7C+TypeScript+%7C+MongoDB;Clerk+Auth+%7C+Dark+%26+Light+Mode" alt="Typing SVG" />
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=32&duration=3000&pause=1000&color=000000&center=true&vCenter=true&width=700&lines=%E2%9C%85+Fullstack+Next.js+Todo+App;Manage+tasks+beautifully+%F0%9F%9A%80;Next.js+15+%7C+TypeScript+%7C+PostgreSQL;Clerk+Auth+%7C+Dark+%26+Light+Mode" alt="Typing SVG" />
 
 <br/>
 
+**🔗 Live demo:** [fullstack-nextjs-todo-app-25.vercel.app](https://fullstack-nextjs-todo-app-25.vercel.app)
+
 [![Next.js](https://img.shields.io/badge/Next.js-15-black?style=for-the-badge&logo=next.js&logoColor=white)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?style=for-the-badge&logo=mongodb&logoColor=white)](https://www.mongodb.com/)
+[![PostgreSQL](https://img.shields.io/badge/Postgres-Neon-00E599?style=for-the-badge&logo=postgresql&logoColor=white)](https://neon.com/)
 [![Prisma](https://img.shields.io/badge/Prisma-6-2D3748?style=for-the-badge&logo=prisma&logoColor=white)](https://www.prisma.io/)
 [![Clerk](https://img.shields.io/badge/Clerk-Auth-6C47FF?style=for-the-badge&logo=clerk&logoColor=white)](https://clerk.com/)
 [![Tailwind CSS](https://img.shields.io/badge/TailwindCSS-4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
@@ -18,7 +20,17 @@
 
 ## 📖 About
 
-**Fullstack Next.js Todo App** is a production-ready task management application built with the modern full-stack ecosystem. It combines **Next.js 15 App Router**, **Server Actions**, **MongoDB + Prisma ORM**, and **Clerk Authentication** to deliver a seamless, secure, and responsive todo experience with full dark-mode support.
+**Fullstack Next.js Todo App** is a task manager built with **Next.js 15 App Router**, **Server Actions**, **PostgreSQL (Neon) + Prisma ORM**, and **Clerk Authentication**, with optimistic UI updates and full dark-mode support.
+
+Everything it runs on has a **permanent free plan** — no trial that expires and no database that has to be manually "resumed":
+
+| Service | Free plan | Why it doesn't "stop" |
+|---|---|---|
+| **Neon** (Postgres) | 100 compute-hours / month per project + free storage, no credit card | Compute sleeps after 5 min idle and **wakes automatically** on the next request (≈ a few hundred ms) |
+| **Clerk** (Auth) | 50,000 monthly retained users | Free forever, no credit card |
+| **Vercel** (Hosting) | Hobby plan | Free forever for personal projects |
+
+> **Why the switch from MongoDB Atlas?** Atlas *pauses* free clusters after a period with no connections, and a paused cluster stays offline until someone resumes it by hand in the Atlas dashboard. For a portfolio project with occasional visitors, that meant the app eventually broke on its own. Neon's free tier scales to zero instead of pausing, so the app keeps working no matter how long it sits idle.
 
 ---
 
@@ -26,16 +38,18 @@
 
 | Feature | Description |
 |---|---|
-| 🔐 **Authentication** | Secure sign-up / sign-in via [Clerk](https://clerk.com/) — all routes are protected by middleware |
-| ➕ **Create Todos** | Add a todo with a title (required) and an optional description |
-| ✏️ **Edit Todos** | Update any todo's title, description, or completion status |
-| 🗑️ **Delete Todos** | Remove a todo with a single click |
-| ✅ **Toggle Status** | Instantly flip a todo between *pending* and *completed* via a checkbox |
-| 🌓 **Dark / Light Mode** | System-aware theme with manual override via a dropdown toggle |
-| ⚡ **Server Actions** | All CRUD operations run as Next.js Server Actions — no separate API layer needed |
-| 📋 **Zod Validation** | Form data is validated client-side with **React Hook Form** + **Zod** before submission |
-| 💅 **Shadcn UI** | Beautiful, accessible components (Dialog, Table, Badge, Button, Checkbox, …) built on Radix UI |
-| 🎞️ **Animations** | Smooth `fadeIn`, `slideUp`, and `bounceSubtle` CSS animations on key UI elements |
+| 🔐 **Authentication** | Sign-up / sign-in via [Clerk](https://clerk.com/) — all routes protected by middleware |
+| 🛡️ **Per-user data isolation** | Every query is scoped to the signed-in user on the server; user ids never come from the client |
+| ➕ **Create / ✏️ Edit / 🗑️ Delete** | One shared form dialog for create & edit, delete with a confirmation dialog |
+| ✅ **Optimistic toggle** | Mark tasks done instantly (React `useOptimistic`), automatically rolled back if the server fails |
+| 📊 **Stats** | Total / active / completed counts with a progress bar |
+| 🔎 **Search & filters** | Search title + description, filter All / Active / Completed |
+| 🧹 **Clear completed** | Delete all finished tasks in one click (with confirmation) |
+| 🔔 **Toasts** | Success / error feedback via [Sonner](https://sonner.emilkowal.ski/) |
+| 📋 **Validation on both sides** | The same Zod schema validates the form *and* every Server Action |
+| ⏳ **Loading & error states** | Skeleton loading screen, friendly error boundary, 404 page |
+| 📱 **Responsive & accessible** | Columns collapse on small screens; keyboard-accessible toggles with ARIA labels |
+| 🌓 **Dark / Light mode** | System-aware theme with manual override |
 
 ---
 
@@ -44,36 +58,35 @@
 ```
 fullstack-nextjs-todo-app/
 ├── app/
-│   ├── layout.tsx          # Root layout – ClerkProvider + ThemeProvider + Geist font
-│   ├── page.tsx            # Home page – renders the todo table
-│   ├── globals.css         # Global styles, CSS variables (light/dark), custom animations
-│   ├── error.tsx           # Error boundary
-│   ├── sign-in/            # Clerk hosted sign-in page
-│   └── sign-up/            # Clerk hosted sign-up page
+│   ├── layout.tsx            # ClerkProvider + ThemeProvider + Toaster + self-hosted Geist font
+│   ├── page.tsx              # Home – loads the user's todos on the server
+│   ├── loading.tsx           # Skeleton while todos load
+│   ├── error.tsx             # Route error boundary
+│   ├── global-error.tsx      # Root-layout error boundary
+│   ├── not-found.tsx         # 404 page
+│   ├── sign-in/ · sign-up/   # Clerk pages
 ├── actions/
-│   └── todo.actions.ts     # Server Actions: getTodos, create, update, delete, toggle
-├── components/
-│   ├── AddTodoForm.tsx     # Dialog + form for creating a new todo
-│   ├── EditTodoForm.tsx    # Dialog + form for editing an existing todo
-│   ├── TodosTable.tsx      # Main table with status icons, badges, dates & empty state
-│   ├── TodoTableActions.tsx# Edit / Delete action buttons per row
-│   ├── Navbar.tsx          # Fixed top nav – logo, theme toggle, Clerk auth
-│   ├── ModeToggle.tsx      # Light / Dark / System theme switcher
-│   ├── Spinner.tsx         # SVG loading spinner (animate-spin)
-│   └── ui/                 # Shadcn UI components (button, dialog, form, table, …)
-├── interfaces/
-│   └── index.ts            # ITodo TypeScript interface
+│   └── todo.actions.ts       # Server Actions: auth check + Zod validation + data layer
 ├── lib/
-│   └── utils.ts            # cn() – Tailwind class merging utility
-├── schema/
-│   └── index.ts            # Zod schema for todo create / edit forms
-├── providers/
-│   └── theme-provider.tsx  # next-themes ThemeProvider wrapper
+│   ├── prisma.ts             # Prisma client (Rust-free engine + pg driver adapter)
+│   ├── todos.ts              # Data-access layer — every query scoped by userId
+│   └── utils.ts
+├── components/
+│   ├── TodoDashboard.tsx     # Stats, search, filters, optimistic state
+│   ├── TodosTable.tsx        # Table of tasks
+│   ├── TodoFormDialog.tsx    # Create / edit dialog (shared)
+│   ├── TodoTableActions.tsx  # Edit + delete buttons per row
+│   ├── ConfirmDialog.tsx     # Reusable confirmation dialog
+│   ├── Navbar.tsx · ModeToggle.tsx · Spinner.tsx
+│   └── ui/                   # Shadcn UI components
+├── schema/index.ts           # Zod schema shared by client & server
 ├── prisma/
-│   ├── schema.prisma       # MongoDB Todo model
-│   └── seed.ts             # Database seeder using @faker-js/faker
-├── middleware.ts            # Clerk route-protection middleware
-└── public/                 # Static assets
+│   ├── schema.prisma         # PostgreSQL Todo model
+│   ├── migrations/           # SQL migrations (applied on every deploy)
+│   └── seed.ts               # Optional demo data
+├── tests/                    # Vitest unit tests (actions, data layer, schema)
+├── .github/workflows/ci.yml  # Lint + typecheck + tests on every push / PR
+└── middleware.ts             # Clerk route protection
 ```
 
 ---
@@ -82,25 +95,23 @@ fullstack-nextjs-todo-app/
 
 ```mermaid
 flowchart TD
-    Browser["🌐 Browser (Next.js Client)"]
-    Middleware["🔒 Middleware\n(Clerk Auth Guard)"]
-    Layout["📐 Root Layout\n(ClerkProvider + ThemeProvider)"]
-    Page["🏠 app/page.tsx\n(Server Component)"]
-    Actions["⚡ Server Actions\n(todo.actions.ts)"]
-    Prisma["🔷 Prisma ORM"]
-    MongoDB["🍃 MongoDB Atlas"]
+    Browser["🌐 Browser"]
+    Middleware["🔒 Middleware (Clerk)"]
+    Page["🏠 app/page.tsx (Server Component)"]
+    Dashboard["📋 TodoDashboard (optimistic UI)"]
+    Actions["⚡ Server Actions<br/>auth() + Zod validation"]
+    Repo["🗃️ lib/todos.ts<br/>queries scoped by userId"]
+    Prisma["🔷 Prisma (pg adapter)"]
+    Neon["🐘 Neon Postgres"]
 
-    Browser -->|"HTTP Request"| Middleware
-    Middleware -->|"Authenticated ✅"| Layout
-    Middleware -->|"Unauthenticated ❌"| SignIn["🔐 /sign-in"]
-    Layout --> Page
-    Page -->|"Server render"| TodosTable["📋 TodosTable Component"]
-    TodosTable -->|"User interaction"| Actions
-    Actions -->|"Query / Mutate"| Prisma
-    Prisma -->|"CRUD"| MongoDB
-    MongoDB -->|"Data"| Prisma
-    Prisma -->|"Results"| Actions
-    Actions -->|"revalidatePath /"| Page
+    Browser --> Middleware
+    Middleware -->|"signed in"| Page
+    Middleware -->|"signed out"| SignIn["🔐 /sign-in"]
+    Page -->|"listTodos(userId)"| Repo
+    Page --> Dashboard
+    Dashboard -->|"create / edit / toggle / delete"| Actions
+    Actions --> Repo --> Prisma --> Neon
+    Actions -->|"revalidatePath('/')"| Page
 ```
 
 ---
@@ -109,29 +120,17 @@ flowchart TD
 
 ```prisma
 model Todo {
-  id        String   @id @default(auto()) @map("_id") @db.ObjectId
-  title     String                  // Required — max 30 characters
-  body      String?                 // Optional description — max 80 characters
+  id        String   @id @default(cuid())
+  title     String   @db.VarChar(100)
+  body      String?  @db.VarChar(500)
   completed Boolean  @default(false)
-  user_id   String                  // Linked to authenticated Clerk user
+  user_id   String                       // Clerk user id
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([user_id, createdAt(sort: Desc)])
 }
 ```
-
-> Todos are scoped per user — each query filters by the authenticated user's `userId` from Clerk.
-
----
-
-## 🎞️ Animations
-
-Custom CSS animations are defined in `app/globals.css` and powered by **tw-animate-css**:
-
-| Class | Keyframe | Duration | Usage |
-|---|---|---|---|
-| `animate-fade-in` | `fadeIn` (opacity 0 → 1) | 0.5 s | Page / component mounts |
-| `animate-slide-up` | `slideUp` (translateY 10px → 0 + fade) | 0.3 s | Todo rows entering the table |
-| `animate-bounce-subtle` | `bounceSubtle` (gentle ±4 px bounce) | 0.6 s | Action feedback |
-| `animate-spin` | Built-in Tailwind spin | infinite | `Spinner` loading component |
 
 ---
 
@@ -139,68 +138,60 @@ Custom CSS animations are defined in `app/globals.css` and powered by **tw-anima
 
 ### Prerequisites
 
-- **Node.js** ≥ 18
-- **npm** (or yarn / pnpm / bun)
-- A **MongoDB Atlas** cluster (or local MongoDB instance)
-- A **Clerk** account — create a free app at [clerk.com](https://clerk.com/)
+- **Node.js** ≥ 20
+- A free **Neon** account — [neon.com](https://neon.com/)
+- A free **Clerk** account — [clerk.com](https://clerk.com/)
 
-### Installation
+### Local setup
 
 ```bash
-# 1. Clone the repository
 git clone https://github.com/zeyadwaled25/fullstack-nextjs-todo-app.git
 cd fullstack-nextjs-todo-app
-
-# 2. Install dependencies
 npm install
 
-# 3. Set up environment variables (see below)
-cp .env.example .env.local   # or create .env manually
-
-# 4. Generate Prisma client
-npx prisma generate
-
-# 5. (Optional) Seed the database with fake todos
-npx prisma db seed
-
-# 6. Start the development server
+cp .env.example .env        # then fill in the values (see below)
+npm run db:deploy           # create the tables in your Neon database
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Open [http://localhost:3000](http://localhost:3000).
+
+### 🔑 Environment variables
+
+| Variable | Where to get it |
+|---|---|
+| `DATABASE_URL` | Neon dashboard → **Connect** → *Pooled connection* (host contains `-pooler`) |
+| `DATABASE_URL_UNPOOLED` | Neon dashboard → **Connect** → turn *Connection pooling* off |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` / `CLERK_SECRET_KEY` | Clerk dashboard → **API Keys** |
+| `NEXT_PUBLIC_CLERK_SIGN_IN_URL` etc. | Keep the values from `.env.example` |
 
 ---
 
-## 🔑 Environment Variables
+## ☁️ Deploying to Vercel
 
-Create a `.env` file in the project root with the following variables:
-
-```env
-# MongoDB connection string (from MongoDB Atlas or local)
-DATABASE_URL="mongodb+srv://<user>:<password>@cluster.mongodb.net/<dbname>?retryWrites=true&w=majority"
-
-# Clerk authentication keys — found in your Clerk dashboard
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_...
-CLERK_SECRET_KEY=sk_test_...
-
-# Clerk redirect URLs
-NEXT_PUBLIC_CLERK_SIGN_IN_URL=/sign-in
-NEXT_PUBLIC_CLERK_SIGN_UP_URL=/sign-up
-NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL=/
-NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL=/
-```
+1. Import the repo in Vercel (or keep the existing project).
+2. **Storage → Create Database → Neon** and connect it to the project. This adds `DATABASE_URL` and `DATABASE_URL_UNPOOLED` automatically.
+   *(Alternatively create the database on neon.com and paste both variables under **Settings → Environment Variables**.)*
+3. Add the Clerk variables from `.env.example` under **Settings → Environment Variables**.
+4. Delete the old MongoDB `DATABASE_URL` if it's still there.
+5. Redeploy. The build runs `prisma migrate deploy`, so the tables are created automatically.
 
 ---
 
 ## 🛠️ Available Scripts
 
-| Script | Command | Description |
-|---|---|---|
-| **Dev server** | `npm run dev` | Starts Next.js with Turbopack in development mode |
-| **Production build** | `npm run build` | Runs `prisma generate` then `next build` |
-| **Start production** | `npm start` | Serves the production build |
-| **Lint** | `npm run lint` | Runs ESLint across the project |
-| **Seed DB** | `npx prisma db seed` | Seeds MongoDB with faker-generated todos |
+| Script | Description |
+|---|---|
+| `npm run dev` | Dev server (Turbopack) |
+| `npm run build` | `prisma generate` → `prisma migrate deploy` → `next build` |
+| `npm start` | Serve the production build |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | TypeScript type check |
+| `npm test` | Vitest unit tests |
+| `npm run db:migrate` | Create a new migration after editing `schema.prisma` |
+| `npm run db:deploy` | Apply pending migrations |
+| `npm run db:studio` | Open Prisma Studio |
+| `SEED_USER_ID=user_xxx npm run db:seed` | Add demo todos for a Clerk user |
 
 ---
 
@@ -208,20 +199,15 @@ NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL=/
 
 | Category | Technology |
 |---|---|
-| **Framework** | [Next.js 15](https://nextjs.org/) — App Router, Server Actions, Turbopack |
+| **Framework** | [Next.js 15](https://nextjs.org/) — App Router, Server Actions |
 | **Language** | [TypeScript 5](https://www.typescriptlang.org/) |
 | **Styling** | [Tailwind CSS v4](https://tailwindcss.com/) + [tw-animate-css](https://github.com/joe-bell/tw-animate-css) |
-| **UI Components** | [Shadcn UI](https://ui.shadcn.com/) + [Radix UI](https://www.radix-ui.com/) |
+| **UI Components** | [Shadcn UI](https://ui.shadcn.com/) + [Radix UI](https://www.radix-ui.com/) + [Sonner](https://sonner.emilkowal.ski/) |
 | **Icons** | [Lucide React](https://lucide.dev/) |
-| **Fonts** | [Geist](https://vercel.com/font) (via `next/font`) |
+| **Fonts** | [Geist](https://vercel.com/font) (self-hosted via the `geist` package) |
 | **Authentication** | [Clerk](https://clerk.com/) |
-| **Database** | [MongoDB Atlas](https://www.mongodb.com/cloud/atlas) |
-| **ORM** | [Prisma 6](https://www.prisma.io/) |
+| **Database** | [Neon](https://neon.com/) — serverless PostgreSQL |
+| **ORM** | [Prisma 6](https://www.prisma.io/) (Rust-free client + `pg` adapter) |
 | **Forms** | [React Hook Form](https://react-hook-form.com/) + [Zod](https://zod.dev/) |
+| **Testing / CI** | [Vitest](https://vitest.dev/) + GitHub Actions |
 | **Theme** | [next-themes](https://github.com/pacocoursey/next-themes) |
-
----
-
-## 📄 License
-
-This project is open source and available under the [MIT License](LICENSE).

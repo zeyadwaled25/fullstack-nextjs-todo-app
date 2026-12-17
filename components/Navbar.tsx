@@ -5,7 +5,7 @@ import { CheckSquare } from "lucide-react";
 const Navbar = () => {
   return (
     <nav className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container mx-auto flex items-center justify-between px-8 py-4 sm:px-20">
+      <div className="container mx-auto flex items-center justify-between h-[4.5rem] px-4 sm:px-8 lg:px-20">
         <div className="flex items-center space-x-4">
           <div className="flex items-center space-x-2">
             <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
